@@ -1,214 +1,184 @@
-.MODEL SMALL
+.model small
 
-PUBLIC MOVER_ASTEROIDES
-PUBLIC DETECTAR_COLISIONES
-PUBLIC DIBUJAR_ASTEROIDES
+extrn astX:word
+extrn astY:word
+extrn puntos:word
 
-EXTRN astX:WORD, astY:WORD
-EXTRN ast2X:WORD, ast2Y:WORD
-EXTRN velocidad:BYTE
-EXTRN score:WORD
+.code
 
-EXTRN playerX:WORD, playerY:WORD
-EXTRN balaX:WORD, balaY:WORD, balaActiva:BYTE
-EXTRN vidas:BYTE
-EXTRN impacto:BYTE
+public DibAst
 
-.CODE
+DibAst proc
 
-; =========================
-; MOVER ASTEROIDES
-; =========================
-MOVER_ASTEROIDES PROC FAR
+    ; =====================================
+    ; CAMBIO DE COLOR
+    ; =====================================
 
-    ; ASTEROIDE 1
-    MOV AL, velocidad
-    XOR AH, AH
-    ADD astY, AX
+    mov ax,puntos
 
-    INC astX
-    CMP astX, 310
-    JLE A1
-    MOV astX, 0
-A1:
+    mov bl,6
+    div bl
 
-    CMP astY, 200
-    JLE CHECK_A2
-    MOV astY, 0
-    MOV astX, 50
+    ; residuo en AH
 
-CHECK_A2:
+    cmp ah,0
+    je rojo
 
-    ; ASTEROIDE 2 (solo si score >= 150)
-    MOV AX, score
-    CMP AX, 150
-    JL FIN_MOVE
+    cmp ah,1
+    je verde
 
-    MOV AL, velocidad
-    XOR AH, AH
-    ADD ast2Y, AX
+    cmp ah,2
+    je amarillo
 
-    DEC ast2X
-    CMP ast2X, 0
-    JGE A2_OK
-    MOV ast2X, 300
-A2_OK:
+    cmp ah,3
+    je azul
 
-    CMP ast2Y, 200
-    JLE FIN_MOVE
-    MOV ast2Y, 0
+    cmp ah,4
+    je gris
 
-FIN_MOVE:
+    jmp morado
 
-    ; Dificultad progresiva
-    MOV AX, score
-    CMP AX, 30
-    JB OK_SPEED
-    MOV velocidad, 2
+rojo:
+    mov al,12
+    jmp dibujar
 
-    CMP AX, 150
-    JB OK_SPEED
-    MOV velocidad, 3
+verde:
+    mov al,10
+    jmp dibujar
 
-OK_SPEED:
-    RET
+amarillo:
+    mov al,14
+    jmp dibujar
 
-MOVER_ASTEROIDES ENDP
+azul:
+    mov al,9
+    jmp dibujar
 
-; =========================
-; DIBUJAR ASTEROIDES
-; =========================
-DIBUJAR_ASTEROIDES PROC FAR
+gris:
+    mov al,8
+    jmp dibujar
 
-    ; Dibujo del primer asteroide
-    MOV CX, astX
-    MOV DX, astY
-    MOV AL, 12
-    MOV AH, 0CH
-    INT 10H
+morado:
+    mov al,13
 
-    ; Dibujo del segundo asteroide (si score >= 150)
-    MOV AX, score
-    CMP AX, 150
-    JL FIN_DRAW
+dibujar:
 
-    MOV CX, ast2X
-    MOV DX, ast2Y
-    MOV AL, 12
-    MOV AH, 0CH
-    INT 10H
+    mov ah,0Ch
 
-FIN_DRAW:
-    RET
+    ; =====================================
+    ; FILA 1
+    ; =====================================
 
-DIBUJAR_ASTEROIDES ENDP
+    mov cx,astX
+    add cx,4
 
-; =========================
-; COLISIONES (SIN BUG DE VIDAS)
-; =========================
-DETECTAR_COLISIONES PROC FAR
+    mov dx,astY
 
-    ; Cooldown para evitar múltiples daños
-    CMP impacto, 0
-    JNE COOLDOWN
-    JMP CHECK_ALL
+    int 10h
 
-COOLDOWN:
-    DEC impacto
-    RET
+    mov cx,astX
+    add cx,5
 
-CHECK_ALL:
+    int 10h
 
-    ; BALA VS ASTEROIDE 1
-    CMP balaActiva, 1
-    JNE NAVE
+    mov cx,astX
+    add cx,6
 
-    MOV AX, balaX
-    CMP AX, astX
-    JL NAVE
-    MOV BX, astX
-    ADD BX, 10
-    CMP AX, BX
-    JG NAVE
+    int 10h
 
-    MOV AX, balaY
-    CMP AX, astY
-    JL NAVE
-    MOV BX, astY
-    ADD BX, 10
-    CMP AX, BX
-    JG NAVE
+    ; =====================================
+    ; FILA 2
+    ; =====================================
 
-    ; Impacto de bala
-    MOV balaActiva, 0
-    MOV astY, 0
-    MOV astX, 50
-    INC score
-    RET
+    mov si,2
 
-NAVE:
+fila2:
 
-    ; NAVE VS ASTEROIDE 1
-    MOV AX, playerX
-    ADD AX, 20
-    CMP AX, astX
-    JL AST2
+    mov cx,astX
+    add cx,si
 
-    MOV AX, astX
-    ADD AX, 10
-    CMP playerX, AX
-    JG AST2
+    mov dx,astY
+    add dx,1
 
-    MOV AX, playerY
-    ADD AX, 20
-    CMP AX, astY
-    JL AST2
+    int 10h
 
-    MOV AX, astY
-    ADD AX, 10
-    CMP playerY, AX
-    JG AST2
+    inc si
+    cmp si,9
+    jne fila2
 
-    ; Solo se pierde una vida por impacto
-    DEC vidas
-    MOV impacto, 5
-    MOV astY, 0
-    MOV astX, 50
+    ; =====================================
+    ; CENTRO GRANDE
+    ; =====================================
 
-AST2:
+    mov si,0
 
-    ; Asteroide 2 (desde 150 puntos)
-    MOV AX, score
-    CMP AX, 150
-    JL FIN_COL
+fila3:
 
-    MOV AX, playerX
-    ADD AX, 20
-    CMP AX, ast2X
-    JL FIN_COL
+    mov di,0
 
-    MOV AX, ast2X
-    ADD AX, 10
-    CMP playerX, AX
-    JG FIN_COL
+fila4:
 
-    MOV AX, playerY
-    ADD AX, 20
-    CMP AX, ast2Y
-    JL FIN_COL
+    mov cx,astX
+    add cx,di
 
-    MOV AX, ast2Y
-    ADD AX, 10
-    CMP playerY, AX
-    JG FIN_COL
+    mov dx,astY
+    add dx,si
+    add dx,2
 
-    DEC vidas
-    MOV impacto, 5
-    MOV ast2Y, 0
+    int 10h
 
-FIN_COL:
-    RET
+    inc di
+    cmp di,12
+    jne fila4
 
-DETECTAR_COLISIONES ENDP
+    inc si
+    cmp si,6
+    jne fila3
 
-END
+    ; =====================================
+    ; FILA ABAJO
+    ; =====================================
+
+    mov si,2
+
+fila5:
+
+    mov cx,astX
+    add cx,si
+
+    mov dx,astY
+    add dx,8
+
+    int 10h
+
+    inc si
+    cmp si,9
+    jne fila5
+
+    ; =====================================
+    ; ULTIMA FILA
+    ; =====================================
+
+    mov cx,astX
+    add cx,4
+
+    mov dx,astY
+    add dx,9
+
+    int 10h
+
+    mov cx,astX
+    add cx,5
+
+    int 10h
+
+    mov cx,astX
+    add cx,6
+
+    int 10h
+
+    ret
+
+DibAst endp
+
+end
