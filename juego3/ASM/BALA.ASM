@@ -1,52 +1,50 @@
-.MODEL SMALL
+.model small
 
-PUBLIC MOVER_BALA
-PUBLIC DIBUJAR_BALA
+extrn balX:word
+extrn balY:word
+extrn balAct:byte
 
-EXTRN balaX:WORD
-EXTRN balaY:WORD
-EXTRN balaActiva:BYTE
+.code
 
-.CODE
+public DibBala
 
-; ======================================
-; MOVER BALA
-; ======================================
-MOVER_BALA PROC FAR
+DibBala proc
 
-    CMP balaActiva,1
-    JNE FIN
+    cmp balAct,1
+    jne fin
 
-    SUB balaY,5
+    mov ah,0Ch
 
-    CMP balaY,0
-    JG FIN
+    ; =====================================
+    ; LASER VERDE
+    ; =====================================
 
-    MOV balaActiva,0
+    mov al,10
 
-FIN:
-    RET
+    mov si,0
 
-MOVER_BALA ENDP
+laser1:
 
-; ======================================
-; DIBUJAR BALA (modo 13h)
-; ======================================
-DIBUJAR_BALA PROC FAR
+    mov cx,balX
 
-    CMP balaActiva,1
-    JNE FIN2
+    mov dx,balY
+    sub dx,si
 
-    MOV CX,balaX
-    MOV DX,balaY
+    int 10h
 
-    MOV AL,15
-    MOV AH,0CH
-    INT 10H
+    mov cx,balX
+    inc cx
 
-FIN2:
-    RET
+    int 10h
 
-DIBUJAR_BALA ENDP
+    inc si
+    cmp si,10
+    jne laser1
 
-END
+fin:
+
+    ret
+
+DibBala endp
+
+end

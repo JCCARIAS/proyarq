@@ -1,89 +1,141 @@
-.MODEL SMALL
+.model small
 
-EXTRN vidas:BYTE
-EXTRN score:WORD
+extrn vidas:byte
+extrn puntos:word
+extrn fuel:byte
 
-PUBLIC DIBUJAR_HUD
+.data
 
-.CODE
+txtUMG db 'UMG ',0
+txtPts db ' Puntos: ',0
+txtFuel db ' Fuel: ',0
 
-DIBUJAR_HUD PROC FAR
+.code
 
-    ; =========================
-    ; VIDAS (UMG)
-    ; =========================
+public DibHUD
 
-    MOV AH,02H
-    MOV BH,0
-    MOV DH,24
-    MOV DL,0
-    INT 10H
+; =========================================
+; PRINT CHAR
+; =========================================
 
-    CMP vidas,3
-    JE UMG
+PrintChar proc
 
-    CMP vidas,2
-    JE UM
+    mov ah,0Eh
+    mov bh,0
+    mov bl,15
+    int 10h
 
-    CMP vidas,1
-    JE U
+    ret
 
-    JMP GAMEOVER
+PrintChar endp
 
-UMG:
-    MOV AL,'U'
-    MOV AH,0EH
-    INT 10H
-    MOV AL,'M'
-    INT 10H
-    MOV AL,'G'
-    INT 10H
-    JMP SHOW_SCORE
+; =========================================
+; PRINT TXT
+; =========================================
 
-UM:
-    MOV AL,'U'
-    INT 10H
-    MOV AL,'M'
-    INT 10H
-    JMP SHOW_SCORE
+PrintTxt proc
 
-U:
-    MOV AL,'U'
-    INT 10H
-    JMP SHOW_SCORE
+sig:
 
-GAMEOVER:
-    RET
+    mov al,[si]
 
-; =========================
-; SCORE (ARREGLADO)
-; =========================
+    cmp al,0
+    je salirTxt
 
-SHOW_SCORE:
+    call PrintChar
 
-    MOV AH,02H
-    MOV DH,24
-    MOV DL,30
-    INT 10H
+    inc si
 
-    MOV AX,score
+    jmp sig
 
-    ; convertir simple (0-9)
-    CMP AX,9
-    JBE OK
+salirTxt:
 
-    MOV AL,'9'
-    JMP PRINT
+    ret
 
-OK:
-    ADD AL,30H
+PrintTxt endp
 
-PRINT:
-    MOV AH,0EH
-    INT 10H
+; =========================================
+; PRINT NUM
+; =========================================
 
-    RET
+PrintNum proc
 
-DIBUJAR_HUD ENDP
+    mov bx,10
+    xor cx,cx
 
-END
+dividir:
+
+    xor dx,dx
+
+    div bx
+
+    push dx
+
+    inc cx
+
+    cmp ax,0
+    jne dividir
+
+mostrar:
+
+    pop dx
+
+    add dl,48
+
+    mov al,dl
+
+    call PrintChar
+
+    loop mostrar
+
+    ret
+
+PrintNum endp
+
+; =========================================
+; HUD
+; =========================================
+
+DibHUD proc
+
+    mov ah,02h
+    mov bh,0
+    mov dh,24
+    mov dl,1
+    int 10h
+
+    mov si,offset txtUMG
+    call PrintTxt
+
+    mov al,' '
+    call PrintChar
+
+    ; vidas
+
+    mov al,vidas
+    add al,48
+    call PrintChar
+
+    ; puntos
+
+    mov si,offset txtPts
+    call PrintTxt
+
+    mov ax,puntos
+    call PrintNum
+
+    ; fuel
+
+    mov si,offset txtFuel
+    call PrintTxt
+
+    xor ax,ax
+    mov al,fuel
+
+    call PrintNum
+
+    ret
+
+DibHUD endp
+
+end

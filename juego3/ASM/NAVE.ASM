@@ -1,68 +1,165 @@
-.MODEL SMALL
+.model small
 
-PUBLIC MOVER_NAVE
-PUBLIC DIBUJAR_NAVE
+extrn navX:word
+extrn navY:word
 
-EXTRN playerX:WORD
-EXTRN playerY:WORD
+.code
 
-.CODE
+public DibNave
 
-; =========================
-; MOVER NAVE (TECLADO)
-; AH viene desde LEER_TECLADO
-; =========================
-MOVER_NAVE PROC FAR
+DibNave proc
 
-    CMP AH,4BH      ; izquierda
-    JNE RIGHT
-    CMP playerX,0
-    JLE FIN
-    SUB playerX,2
-    JMP FIN
+    mov ah,0Ch
 
-RIGHT:
-    CMP AH,4DH     ; derecha
-    JNE UP
-    CMP playerX,300
-    JGE FIN
-    ADD playerX,2
-    JMP FIN
+    ; =====================================
+    ; CABINA AZUL
+    ; =====================================
 
-UP:
-    CMP AH,48H
-    JNE DOWN
-    CMP playerY,0
-    JLE FIN
-    SUB playerY,2
-    JMP FIN
+    mov al,11
 
-DOWN:
-    CMP AH,50H
-    JNE FIN
-    CMP playerY,180
-    JGE FIN
-    ADD playerY,2
+    mov si,0
 
-FIN:
-    RET
+cabina1:
 
-MOVER_NAVE ENDP
+    mov cx,navX
+    add cx,10
+    add cx,si
 
-; =========================
-; DIBUJAR NAVE
-; =========================
-DIBUJAR_NAVE PROC FAR
+    mov dx,navY
+    add dx,1
 
-    MOV CX,playerX
-    MOV DX,playerY
+    int 10h
 
-    MOV AL,10
-    MOV AH,0CH
-    INT 10H
+    inc si
+    cmp si,4
+    jne cabina1
 
-    RET
+    ; =====================================
+    ; PUNTA
+    ; =====================================
 
-DIBUJAR_NAVE ENDP
+    mov cx,navX
+    add cx,12
 
-END
+    mov dx,navY
+
+    int 10h
+
+    ; =====================================
+    ; CUERPO BLANCO
+    ; =====================================
+
+    mov al,15
+
+    mov si,0
+
+fila1:
+
+    mov di,0
+
+fila2:
+
+    mov cx,navX
+    add cx,5
+    add cx,di
+
+    mov dx,navY
+    add dx,si
+    add dx,2
+
+    int 10h
+
+    inc di
+    cmp di,16
+    jne fila2
+
+    inc si
+    cmp si,10
+    jne fila1
+
+    ; =====================================
+    ; ALA IZQUIERDA
+    ; =====================================
+
+    mov si,0
+
+alaI:
+
+    mov cx,navX
+    add cx,si
+
+    mov dx,navY
+    add dx,7
+    add dx,si
+
+    int 10h
+
+    inc si
+    cmp si,8
+    jne alaI
+
+    ; =====================================
+    ; ALA DERECHA
+    ; =====================================
+
+    mov si,0
+
+alaD:
+
+    mov cx,navX
+    add cx,24
+    sub cx,si
+
+    mov dx,navY
+    add dx,7
+    add dx,si
+
+    int 10h
+
+    inc si
+    cmp si,8
+    jne alaD
+
+    ; =====================================
+    ; MOTORES ROJOS
+    ; =====================================
+
+    mov al,4
+
+    mov cx,navX
+    add cx,8
+
+    mov dx,navY
+    add dx,12
+
+    int 10h
+
+    mov cx,navX
+    add cx,16
+
+    int 10h
+
+    ; =====================================
+    ; FUEGO MOTORES
+    ; =====================================
+
+    mov al,14
+
+    mov cx,navX
+    add cx,8
+
+    mov dx,navY
+    add dx,13
+
+    int 10h
+
+    mov cx,navX
+    add cx,16
+
+    int 10h
+
+    ret
+
+DibNave endp
+
+end

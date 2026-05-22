@@ -11,15 +11,13 @@ public DibAst
 DibAst proc
 
     ; =====================================
-    ; CAMBIO DE COLOR
+    ; COLOR SEGUN PUNTOS
     ; =====================================
 
     mov ax,puntos
 
     mov bl,6
     div bl
-
-    ; residuo en AH
 
     cmp ah,0
     je rojo
@@ -65,117 +63,33 @@ dibujar:
 
     mov ah,0Ch
 
-    ; =====================================
-    ; FILA 1
-    ; =====================================
-
-    mov cx,astX
-    add cx,4
-
-    mov dx,astY
-
-    int 10h
-
-    mov cx,astX
-    add cx,5
-
-    int 10h
-
-    mov cx,astX
-    add cx,6
-
-    int 10h
-
-    ; =====================================
-    ; FILA 2
-    ; =====================================
-
-    mov si,2
-
-fila2:
-
-    mov cx,astX
-    add cx,si
-
-    mov dx,astY
-    add dx,1
-
-    int 10h
-
-    inc si
-    cmp si,9
-    jne fila2
-
-    ; =====================================
-    ; CENTRO GRANDE
-    ; =====================================
+    ; =========================
+    ; ASTEROIDE REDONDO
+    ; =========================
 
     mov si,0
 
-fila3:
+fila:
 
     mov di,0
 
-fila4:
+columna:
 
     mov cx,astX
     add cx,di
 
     mov dx,astY
     add dx,si
-    add dx,2
 
     int 10h
 
     inc di
-    cmp di,12
-    jne fila4
+    cmp di,8
+    jne columna
 
     inc si
-    cmp si,6
-    jne fila3
-
-    ; =====================================
-    ; FILA ABAJO
-    ; =====================================
-
-    mov si,2
-
-fila5:
-
-    mov cx,astX
-    add cx,si
-
-    mov dx,astY
-    add dx,8
-
-    int 10h
-
-    inc si
-    cmp si,9
-    jne fila5
-
-    ; =====================================
-    ; ULTIMA FILA
-    ; =====================================
-
-    mov cx,astX
-    add cx,4
-
-    mov dx,astY
-    add dx,9
-
-    int 10h
-
-    mov cx,astX
-    add cx,5
-
-    int 10h
-
-    mov cx,astX
-    add cx,6
-
-    int 10h
+    cmp si,8
+    jne fila
 
     ret
 

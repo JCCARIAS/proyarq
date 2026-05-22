@@ -1,33 +1,32 @@
-.MODEL SMALL
+.model small
 
-PUBLIC playerX, playerY
-PUBLIC score, vidas, fuel
-PUBLIC astX, astY, ast2X, ast2Y
-PUBLIC velocidad
-PUBLIC balaX, balaY, balaActiva
-PUBLIC impacto
+public navX
+public navY
+public astX
+public astY
+public balX
+public balY
+public balAct
+public puntos
+public vidas
+public fuel
 
-.DATA
+.data
 
-playerX DW 150
-playerY DW 150
+navX dw 150
+navY dw 180
 
-score DW 0
-vidas DB 3
-fuel DB 100
+astX dw 140
+astY dw 10
 
-velocidad DB 1
+balX dw 0
+balY dw 0
+balAct db 0
 
-balaX DW 0
-balaY DW 0
-balaActiva DB 0
+puntos dw 0
 
-astX DW 50
-astY DW 0
+vidas db 3
 
-ast2X DW 200
-ast2Y DW 0
+fuel db 100
 
-impacto DB 0
-
-END
+end

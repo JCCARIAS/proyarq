@@ -1,82 +1,253 @@
-.MODEL SMALL
-.STACK 100H
+.model small
+.stack 100h
 
-EXTRN TECLADO:FAR
-EXTRN MOVER_NAVE:FAR
-EXTRN MOVER_ASTEROIDES:FAR
-EXTRN MOVER_BALA:FAR
-EXTRN DETECTAR_COLISIONES:FAR
+; =========================================
+; EXTERNOS
+; =========================================
 
-EXTRN DIBUJAR_NAVE:FAR
-EXTRN DIBUJAR_ASTEROIDES:FAR
-EXTRN DIBUJAR_BALA:FAR
-EXTRN DIBUJAR_HUD:FAR
+extrn Limpiar:proc
+extrn DibNave:proc
+extrn DibAst:proc
+extrn DibBala:proc
+extrn DibHUD:proc
+extrn GameOver:proc
 
-EXTRN CLEAR_SCREEN:FAR
-EXTRN DELAY:FAR
-EXTRN SHOW_GAME_OVER:FAR
+extrn navX:word
+extrn navY:word
+extrn astX:word
+extrn astY:word
+extrn balX:word
+extrn balY:word
+extrn balAct:byte
+extrn puntos:word
+extrn vidas:byte
+extrn fuel:byte
 
-EXTRN vidas:BYTE
-EXTRN fuel:BYTE
+.code
 
-.CODE
+start:
 
-MAIN PROC FAR
+    mov ax,@data
+    mov ds,ax
 
-    MOV AX,@DATA
-    MOV DS,AX
+    ; =====================================
+    ; MODO GRAFICO
+    ; =====================================
 
-    MOV AX,0013H
-    INT 10H
+    mov ax,0013h
+    int 10h
 
-GAME_LOOP:
+; =====================================
+; LOOP PRINCIPAL
+; =====================================
 
-    CALL CLEAR_SCREEN
+mainLoop:
 
-    CALL LEER_TECLADO
+    call Limpiar
 
-    ; FIX INPUT (IMPORTANTE)
-    MOV BL,AH
-    CALL MOVER_NAVE
+    ; =====================================
+    ; DIBUJAR
+    ; =====================================
 
-    CALL MOVER_ASTEROIDES
-    CALL MOVER_BALA
+    call DibAst
+    call DibBala
+    call DibNave
+    call DibHUD
 
-    CALL DETECTAR_COLISIONES
+    ; =====================================
+    ; FUEL
+    ; =====================================
 
-    CALL DIBUJAR_NAVE
-    CALL DIBUJAR_ASTEROIDES
-    CALL DIBUJAR_BALA
-    CALL DIBUJAR_HUD
+    dec fuel
 
-    ; FUEL SYSTEM
-    DEC fuel
-    CMP fuel,0
-    JNE OKF
+    cmp fuel,0
+    jne moverAst
 
-    DEC vidas
-    MOV fuel,100
+    call GameOver
 
-OKF:
+; =====================================
+; MOVER ASTEROIDE
+; =====================================
 
-    CMP vidas,0
-    JNE CONT
+moverAst:
 
-    CALL SHOW_GAME_OVER
+    add astY,1
 
-    MOV AH,00H
-    INT 16H
+    ; movimiento erratico
 
-    MOV AX,0003H
-    INT 10H
+    mov ax,astY
+    mov bl,2
+    div bl
 
-    MOV AH,4CH
-    INT 21H
+    cmp ah,0
+    je derechaAst
 
-CONT:
-    CALL DELAY
-    JMP GAME_LOOP
+    dec astX
+    jmp seguirAst
 
-MAIN ENDP
+derechaAst:
 
-END MAIN
+    inc astX
+
+seguirAst:
+
+    cmp astY,170
+    jle moverBala
+
+    mov astY,10
+
+    dec vidas
+
+    cmp vidas,0
+    jne moverBala
+
+    call GameOver
+
+; =====================================
+; MOVER BALA
+; =====================================
+
+moverBala:
+
+    cmp balAct,1
+    jne colision
+
+    sub balY,4
+
+    cmp balY,0
+    jg colision
+
+    mov balAct,0
+
+; =====================================
+; COLISION
+; =====================================
+
+colision:
+
+    cmp balAct,1
+    jne teclado
+
+    mov ax,balX
+
+    cmp ax,astX
+    jl teclado
+
+    mov bx,astX
+    add bx,12
+
+    cmp ax,bx
+    jg teclado
+
+    mov ax,balY
+
+    cmp ax,astY
+    jl teclado
+
+    mov bx,astY
+    add bx,12
+
+    cmp ax,bx
+    jg teclado
+
+    ; impacto
+
+    mov balAct,0
+    mov astY,10
+
+    inc puntos
+
+    ; recargar fuel
+
+    add fuel,5
+
+    cmp fuel,100
+    jle teclado
+
+    mov fuel,100
+
+; =====================================
+; TECLADO
+; =====================================
+
+teclado:
+
+    mov ah,01h
+    int 16h
+
+    jz continuar
+
+    mov ah,00h
+    int 16h
+
+    ; izquierda
+
+    cmp ah,4Bh
+    jne derecha
+
+    sub navX,5
+
+    cmp navX,0
+    jge derecha
+
+    mov navX,0
+
+derecha:
+
+    ; derecha
+
+    cmp ah,4Dh
+    jne espacio
+
+    add navX,5
+
+    cmp navX,300
+    jle espacio
+
+    mov navX,300
+
+espacio:
+
+    ; disparo
+
+    cmp al,32
+    jne salir
+
+    cmp balAct,1
+    je salir
+
+    mov ax,navX
+    add ax,10
+    mov balX,ax
+
+    mov ax,navY
+    mov balY,ax
+
+    mov balAct,1
+
+salir:
+
+    ; ESC
+
+    cmp al,27
+    jne continuar
+
+    mov ax,0003h
+    int 10h
+
+    mov ax,4C00h
+    int 21h
+
+continuar:
+
+    ; delay
+
+    mov cx,10000
+
+delay:
+
+    loop delay
+
+    jmp mainLoop
+
+end start

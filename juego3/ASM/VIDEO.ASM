@@ -1,27 +1,52 @@
-.MODEL SMALL
+.model small
 
-PUBLIC DELAY
-PUBLIC CLEAR_SCREEN
+.code
 
-EXTRN TECLADO:FAR   ; 
+; =========================================
+; EXPORTAR PROCEDIMIENTOS
+; =========================================
 
-.CODE
+public Limpiar
+public Pixel
 
-CLEAR_SCREEN PROC FAR
-    MOV AX,0A000H
-    MOV ES,AX
-    XOR DI,DI
-    MOV CX,32000
-    XOR AX,AX
-    REP STOSW
-    RET
-CLEAR_SCREEN ENDP
+; =========================================
+; LIMPIAR PANTALLA
+; =========================================
 
-DELAY PROC FAR
-    MOV CX,3000
-L1:
-    LOOP L1
-    RET
-DELAY ENDP
+Limpiar proc
 
-END
+    mov ax,0A000h
+    mov es,ax
+
+    xor di,di
+
+    mov cx,64000
+
+    mov al,0
+
+rep stosb
+
+    ret
+
+Limpiar endp
+
+; =========================================
+; DIBUJAR PIXEL
+; =========================================
+
+; ENTRADA:
+; CX = X
+; DX = Y
+; AL = COLOR
+
+Pixel proc
+
+    mov ah,0Ch
+
+    int 10h
+
+    ret
+
+Pixel endp
+
+end

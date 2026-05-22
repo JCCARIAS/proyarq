@@ -1,30 +1,66 @@
-.MODEL SMALL
+.model small
 
-PUBLIC SHOW_GAME_OVER
+.data
 
-.DATA
+; =========================================
+; MENSAJE GAME OVER
+; =========================================
 
-msg DB 'GAME OVER$'
+msgGame db 'GAME OVER$'
 
-.CODE
+.code
 
-SHOW_GAME_OVER PROC FAR
+; =========================================
+; EXPORTAR PROCEDIMIENTO
+; =========================================
 
-    MOV AX,0003H
-    INT 10H
+public GameOver
 
-    MOV AH,02H
-    MOV BH,0
-    MOV DH,12
-    MOV DL,30
-    INT 10H
+; =========================================
+; GAME OVER
+; =========================================
 
-    MOV AH,09H
-    LEA DX,msg
-    INT 21H
+GameOver proc
 
-    RET
+    ; =====================================
+    ; VOLVER A MODO TEXTO
+    ; =====================================
 
-SHOW_GAME_OVER ENDP
+    mov ax,0003h
+    int 10h
 
-END
+    ; =====================================
+    ; POSICIONAR CURSOR
+    ; =====================================
+
+    mov ah,02h
+    mov bh,0
+    mov dh,12
+    mov dl,35
+    int 10h
+
+    ; =====================================
+    ; MOSTRAR MENSAJE
+    ; =====================================
+
+    mov ah,09h
+    mov dx,offset msgGame
+    int 21h
+
+    ; =====================================
+    ; ESPERAR TECLA
+    ; =====================================
+
+    mov ah,00h
+    int 16h
+
+    ; =====================================
+    ; SALIR A DOS
+    ; =====================================
+
+    mov ax,4C00h
+    int 21h
+
+GameOver endp
+
+end
